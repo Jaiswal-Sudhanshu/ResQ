@@ -17,8 +17,8 @@ const IncidentIntelligencePanel = dynamic(
     ),
   {
     loading: () => (
-      <div className="rounded-lg border border-[#2a3952] bg-[#121a28] p-5 text-sm text-[#bcc8dc]">
-        Loading verified incident intelligence panel...
+      <div className="rounded-lg border border-[#22252e] bg-[#101216] p-4 text-xs text-[#a1a7b3]">
+        Loading verified incident intelligence...
       </div>
     ),
   },
@@ -31,8 +31,8 @@ const ActionCenterPanel = dynamic(
     ),
   {
     loading: () => (
-      <div className="rounded-lg border border-[#2a3952] bg-[#121a28] p-5 text-sm text-[#bcc8dc]">
-        Loading action handoff center...
+      <div className="rounded-lg border border-[#22252e] bg-[#101216] p-4 text-xs text-[#a1a7b3]">
+        Loading action triage inspector...
       </div>
     ),
   },
@@ -201,9 +201,13 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#08090a]">
       <SkipLink label={copy.skipToMain} />
-      <AppHeader copy={copy} activeRoute="workspace" />
+      <AppHeader
+        copy={copy}
+        activeRoute="workspace"
+        activeIncidentId={analysis?.incidentId ?? null}
+      />
       <EmergencyBanner copy={copy} jurisdiction={jurisdiction} />
 
       <div
@@ -217,7 +221,7 @@ export default function HomePage() {
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6"
+        className="mx-auto w-full max-w-[1400px] flex-1 space-y-5 px-4 py-5 sm:px-6"
       >
         <EvidenceIntakePanel
           key={resetSignal}
@@ -234,7 +238,7 @@ export default function HomePage() {
         />
 
         {analysis && (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
             <div className="xl:col-span-7">
               <IncidentIntelligencePanel copy={copy} analysis={analysis} />
             </div>
@@ -252,7 +256,7 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-[#2a3952] bg-[#0e1522] px-4 py-4 text-center text-xs text-[#bcc8dc]">
+      <footer className="border-t border-[#22252e] bg-[#0c0d10] px-4 py-3 text-center text-[11px] text-[#a1a7b3]">
         {copy.prototypeNotice}
       </footer>
     </div>

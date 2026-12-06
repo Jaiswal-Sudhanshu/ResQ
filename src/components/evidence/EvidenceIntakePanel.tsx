@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import {
   FileText,
   Image as ImageIcon,
+  MapPin,
   Mic,
   Paperclip,
+  Plus,
   RotateCcw,
   Send,
   Square,
@@ -66,8 +68,15 @@ export function EvidenceIntakePanel({
   const [trafficContext, setTrafficContext] = useState("");
   const [newsContext, setNewsContext] = useState("");
   const [medicalHistoryContext, setMedicalHistoryContext] = useState("");
+  const [showContexts, setShowContexts] = useState({
+    weather: false,
+    traffic: false,
+    news: false,
+    medical: false,
+  });
   const [includeCounterfactuals, setIncludeCounterfactuals] = useState(true);
   const [isSyntheticDemo, setIsSyntheticDemo] = useState(false);
+  const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -118,9 +127,16 @@ export function EvidenceIntakePanel({
     setTrafficContext(scenario.payload.trafficContext);
     setNewsContext(scenario.payload.newsContext);
     setMedicalHistoryContext(scenario.payload.medicalHistoryContext);
+    setShowContexts({
+      weather: Boolean(scenario.payload.weatherContext),
+      traffic: Boolean(scenario.payload.trafficContext),
+      news: Boolean(scenario.payload.newsContext),
+      medical: Boolean(scenario.payload.medicalHistoryContext),
+    });
     onJurisdictionChange(scenario.payload.jurisdiction);
     setIncludeCounterfactuals(scenario.payload.includeCounterfactuals);
     setIsSyntheticDemo(true);
+    setActiveScenarioId(scenario.id);
     setLocalError(null);
 
     const mappedAttachments: DraftAttachment[] = scenario.payload.attachments.map(
@@ -157,7 +173,9 @@ export function EvidenceIntakePanel({
 
     const nextItems: DraftAttachment[] = [];
     for (const file of Array.from(files)) {
-      const normalizedMime = normalizeMimeType(file.type || "application/octet-stream");
+      const normalizedMime = normalizeMimeType(
+        file.type || "application/octet-stream",
+      );
       if (!ALLOWED_MIME_TYPES.has(normalizedMime)) {
         setLocalError(
           `Unsupported file type "${normalizedMime || file.name}". Allowed: JPEG, PNG, WebP, WAV/MP3/WebM/OGG/MP4 audio, PDF, TXT.`,
@@ -294,8 +312,7 @@ export function EvidenceIntakePanel({
     });
   };
 
-  const handleFormSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const submitCurrentPayload = () => {
     if (isSubmitting) return;
     setLocalError(null);
 
@@ -337,18 +354,31 @@ export function EvidenceIntakePanel({
     });
   };
 
+  const handleFormSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    submitCurrentPayload();
+  };
+
   const activeError = localError || validationError;
 
   return (
     <section
       aria-labelledby="intake-heading"
-      className="rounded-lg border border-[#2a3952] bg-[#121a28] p-5"
+      className="rounded-lg border border-[#22252e] bg-[#101216]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2a3952] pb-4">
-        <h2 id="intake-heading" className="text-lg font-bold text-white">
-          {copy.intakeHeading}
-        </h2>
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#22252e] px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <h2 id="intake-heading" className="text-sm font-semibold text-[#f4f5f7]">
+            {copy.intakeHeading}
+          </h2>
+          {isSyntheticDemo && (
+            <span className="rounded border border-[#573d14] bg-[#261d0f] px-2 py-0.5 text-[11px] font-medium text-[#f0a020]">
+              Synthetic Demo
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <div>
             <label htmlFor="jurisdiction-select" className="sr-only">
               Emergency jurisdiction
@@ -359,11 +389,11 @@ export function EvidenceIntakePanel({
               onChange={(e) =>
                 onJurisdictionChange(e.target.value as "IN" | "US" | "GLOBAL")
               }
-              className="min-h-11 rounded-md border border-[#2a3952] bg-[#0b111b] px-3 text-sm text-[#f3f6fc]"
+              className="min-h-11 rounded-md border border-[#22252e] bg-[#16181e] px-2.5 text-xs text-[#f4f5f7]"
             >
-              <option value="IN">Jurisdiction: India (112)</option>
-              <option value="US">Jurisdiction: United States (911)</option>
-              <option value="GLOBAL">Jurisdiction: Global (112)</option>
+              <option value="IN">India · 112</option>
+              <option value="US">US · 911</option>
+              <option value="GLOBAL">Global · 112</option>
             </select>
           </div>
           <div>
@@ -374,43 +404,46 @@ export function EvidenceIntakePanel({
               id="language-select"
               value={language}
               onChange={(e) => onLanguageChange(e.target.value as UiLanguage)}
-              className="min-h-11 rounded-md border border-[#2a3952] bg-[#0b111b] px-3 text-sm text-[#f3f6fc]"
+              className="min-h-11 rounded-md border border-[#22252e] bg-[#16181e] px-2.5 text-xs text-[#f4f5f7]"
             >
-              <option value="en">Language: English</option>
-              <option value="hi">भाषा: हिन्दी (Hindi)</option>
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
             </select>
           </div>
         </div>
       </div>
 
-      <div className="mt-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#bcc8dc]">
-          Synthetic Demonstration Scenarios (Labeled Demo Data)
-        </p>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {DEMO_SCENARIOS.map((scenario) => (
-            <button
-              key={scenario.id}
-              type="button"
-              onClick={() => handleLoadScenario(scenario)}
-              className="flex min-h-11 flex-col items-start rounded-md border border-[#2a3952] bg-[#182336] px-3 py-2 text-left text-xs transition-colors hover:border-[#60a5fa] hover:bg-[#1e2c44]"
-            >
-              <span className="font-semibold text-white">
+      <div className="border-b border-[#22252e] bg-[#0c0d10] px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-[#a1a7b3]">
+            Demo presets:
+          </span>
+          {DEMO_SCENARIOS.map((scenario) => {
+            const selected = activeScenarioId === scenario.id;
+            return (
+              <button
+                key={scenario.id}
+                type="button"
+                onClick={() => handleLoadScenario(scenario)}
+                title={scenario.description}
+                className={`min-h-11 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors duration-150 ${
+                  selected
+                    ? "border-[#5e6ad2] bg-[#1c1f2e] text-[#f4f5f7]"
+                    : "border-[#22252e] bg-[#16181e] text-[#a1a7b3] hover:border-[#313643] hover:text-[#f4f5f7]"
+                }`}
+              >
                 {scenario.shortLabel}
-              </span>
-              <span className="mt-0.5 line-clamp-2 text-[#bcc8dc]">
-                {scenario.description}
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <form onSubmit={handleFormSubmit} className="mt-5 space-y-4" noValidate>
+      <form onSubmit={handleFormSubmit} className="space-y-4 p-4" noValidate>
         <div>
           <label
             htmlFor="primary-text-input"
-            className="block text-sm font-semibold text-[#f3f6fc]"
+            className="block text-xs font-medium text-[#a1a7b3]"
           >
             {copy.primaryTextLabel}
           </label>
@@ -421,19 +454,27 @@ export function EvidenceIntakePanel({
             onChange={(e) => {
               setPrimaryText(e.target.value);
               setIsSyntheticDemo(false);
+              setActiveScenarioId(null);
             }}
-            placeholder="Example: Knee-deep water in ground floor flat near station, elderly person cannot walk, power pole sparking outside..."
-            className="mt-1.5 w-full rounded-md border border-[#2a3952] bg-[#0b111b] p-3 text-sm text-white placeholder-[#7f8ea8]"
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                e.preventDefault();
+                submitCurrentPayload();
+              }
+            }}
+            placeholder="Describe what is happening right now—hazards, injuries, mobility constraints, or pasted alerts (Ctrl+Enter to analyze)..."
+            className="mt-1.5 w-full rounded-md border border-[#22252e] bg-[#0c0d10] p-3 text-sm text-[#f4f5f7] placeholder-[#6e7482] transition-colors focus:border-[#5e6ad2]"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
             <label
               htmlFor="location-hint-input"
-              className="block text-sm font-medium text-[#f3f6fc]"
+              className="flex items-center gap-1.5 text-xs font-medium text-[#a1a7b3]"
             >
-              {copy.locationLabel}
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{copy.locationLabel}</span>
             </label>
             <input
               id="location-hint-input"
@@ -441,98 +482,142 @@ export function EvidenceIntakePanel({
               value={locationHint}
               onChange={(e) => setLocationHint(e.target.value)}
               placeholder="e.g., Kurla West, Mumbai"
-              className="mt-1.5 min-h-11 w-full rounded-md border border-[#2a3952] bg-[#0b111b] px-3 text-sm text-white placeholder-[#7f8ea8]"
+              className="mt-1.5 min-h-11 w-full rounded-md border border-[#22252e] bg-[#0c0d10] px-3 text-sm text-[#f4f5f7] placeholder-[#6e7482]"
             />
           </div>
 
           <div className="flex items-end">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-[#2a3952] bg-[#0b111b] px-3 py-2 text-sm text-[#f3f6fc]">
+            <label className="inline-flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md border border-[#22252e] bg-[#0c0d10] px-3 py-2 text-xs text-[#f4f5f7]">
               <input
                 type="checkbox"
                 checked={includeCounterfactuals}
                 onChange={(e) => setIncludeCounterfactuals(e.target.checked)}
-                className="h-4 w-4 accent-amber-500"
+                className="h-4 w-4 accent-[#5e6ad2]"
               />
-              <span>Run Counterfactual Safety Checks (Hypothetical Risk Scan)</span>
+              <span>Counterfactual safety scan (hypothetical hazards)</span>
             </label>
           </div>
         </div>
 
-        <details className="rounded-md border border-[#2a3952] bg-[#0b111b] p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-[#f3f6fc]">
-            Additional Context Feeds (Weather, Traffic, News, Medical History)
-          </summary>
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div>
-              <label
-                htmlFor="weather-context-input"
-                className="block text-xs font-medium text-[#bcc8dc]"
-              >
-                Pasted Weather Alert / Bulletin
-              </label>
-              <textarea
-                id="weather-context-input"
-                rows={2}
-                value={weatherContext}
-                onChange={(e) => setWeatherContext(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#2a3952] bg-[#121a28] p-2 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="traffic-context-input"
-                className="block text-xs font-medium text-[#bcc8dc]"
-              >
-                Pasted Traffic / Road Closure Update
-              </label>
-              <textarea
-                id="traffic-context-input"
-                rows={2}
-                value={trafficContext}
-                onChange={(e) => setTrafficContext(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#2a3952] bg-[#121a28] p-2 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="news-context-input"
-                className="block text-xs font-medium text-[#bcc8dc]"
-              >
-                Pasted News Report / Local Alert
-              </label>
-              <textarea
-                id="news-context-input"
-                rows={2}
-                value={newsContext}
-                onChange={(e) => setNewsContext(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#2a3952] bg-[#121a28] p-2 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="medical-context-input"
-                className="block text-xs font-medium text-[#bcc8dc]"
-              >
-                Medical History / Allergies / Medications
-              </label>
-              <textarea
-                id="medical-context-input"
-                rows={2}
-                value={medicalHistoryContext}
-                onChange={(e) => setMedicalHistoryContext(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#2a3952] bg-[#121a28] p-2 text-xs text-white"
-              />
-            </div>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-medium text-[#a1a7b3]">
+              Context feeds:
+            </span>
+            {(
+              [
+                ["weather", "Weather"],
+                ["traffic", "Traffic"],
+                ["news", "News"],
+                ["medical", "Medical History"],
+              ] as const
+            ).map(([key, label]) => {
+              const active = showContexts[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-expanded={active}
+                  onClick={() =>
+                    setShowContexts((prev) => ({ ...prev, [key]: !prev[key] }))
+                  }
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-[#313643] bg-[#1c1f26] text-[#f4f5f7]"
+                      : "border-[#22252e] bg-[#16181e] text-[#a1a7b3] hover:text-[#f4f5f7]"
+                  }`}
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
-        </details>
 
-        <div className="flex flex-wrap items-center gap-3">
+          {(showContexts.weather ||
+            showContexts.traffic ||
+            showContexts.news ||
+            showContexts.medical) && (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {showContexts.weather && (
+                <div>
+                  <label
+                    htmlFor="weather-context-input"
+                    className="block text-xs font-medium text-[#a1a7b3]"
+                  >
+                    Weather Alert / Bulletin
+                  </label>
+                  <textarea
+                    id="weather-context-input"
+                    rows={2}
+                    value={weatherContext}
+                    onChange={(e) => setWeatherContext(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#22252e] bg-[#0c0d10] p-2.5 text-xs text-[#f4f5f7]"
+                  />
+                </div>
+              )}
+              {showContexts.traffic && (
+                <div>
+                  <label
+                    htmlFor="traffic-context-input"
+                    className="block text-xs font-medium text-[#a1a7b3]"
+                  >
+                    Traffic / Road Closure Update
+                  </label>
+                  <textarea
+                    id="traffic-context-input"
+                    rows={2}
+                    value={trafficContext}
+                    onChange={(e) => setTrafficContext(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#22252e] bg-[#0c0d10] p-2.5 text-xs text-[#f4f5f7]"
+                  />
+                </div>
+              )}
+              {showContexts.news && (
+                <div>
+                  <label
+                    htmlFor="news-context-input"
+                    className="block text-xs font-medium text-[#a1a7b3]"
+                  >
+                    News Report / Local Alert
+                  </label>
+                  <textarea
+                    id="news-context-input"
+                    rows={2}
+                    value={newsContext}
+                    onChange={(e) => setNewsContext(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#22252e] bg-[#0c0d10] p-2.5 text-xs text-[#f4f5f7]"
+                  />
+                </div>
+              )}
+              {showContexts.medical && (
+                <div>
+                  <label
+                    htmlFor="medical-context-input"
+                    className="block text-xs font-medium text-[#a1a7b3]"
+                  >
+                    Medical History / Allergies / Medications
+                  </label>
+                  <textarea
+                    id="medical-context-input"
+                    rows={2}
+                    value={medicalHistoryContext}
+                    onChange={(e) => setMedicalHistoryContext(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-[#22252e] bg-[#0c0d10] p-2.5 text-xs text-[#f4f5f7]"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#22252e] pt-3">
           <div>
             <label
               htmlFor="evidence-file-upload"
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-[#2a3952] bg-[#182336] px-4 py-2 text-sm font-medium text-[#f3f6fc] hover:bg-[#22314a]"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-[#22252e] bg-[#16181e] px-3 py-2 text-xs font-medium text-[#f4f5f7] transition-colors hover:bg-[#1c1f26]"
             >
-              <Paperclip className="h-4 w-4" aria-hidden="true" />
+              <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Attach Image / Audio / PDF / TXT</span>
             </label>
             <input
@@ -549,20 +634,20 @@ export function EvidenceIntakePanel({
             type="button"
             onClick={handleToggleRecording}
             aria-pressed={isRecording}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
               isRecording
-                ? "border-red-500 bg-red-800 text-white hover:bg-red-700"
-                : "border-[#2a3952] bg-[#182336] text-[#f3f6fc] hover:bg-[#22314a]"
+                ? "border-[#8c2d38] bg-[#b91c1c] text-white hover:bg-[#dc2626]"
+                : "border-[#22252e] bg-[#16181e] text-[#f4f5f7] hover:bg-[#1c1f26]"
             }`}
           >
             {isRecording ? (
               <>
-                <Square className="h-4 w-4" aria-hidden="true" />
-                <span>Stop Voice Recording</span>
+                <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Stop Recording</span>
               </>
             ) : (
               <>
-                <Mic className="h-4 w-4" aria-hidden="true" />
+                <Mic className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Record Voice Note</span>
               </>
             )}
@@ -570,45 +655,45 @@ export function EvidenceIntakePanel({
         </div>
 
         {attachments.length > 0 && (
-          <div aria-label="Attached evidence preview" className="space-y-2">
-            <p className="text-xs font-semibold text-[#bcc8dc]">
+          <div aria-label="Attached evidence preview" className="space-y-1.5">
+            <p className="text-[11px] font-medium text-[#a1a7b3]">
               Staged Attachments ({attachments.length}/{MAX_ATTACHMENTS})
             </p>
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ul className="divide-y divide-[#22252e] rounded-md border border-[#22252e] bg-[#0c0d10]">
               {attachments.map((att) => (
                 <li
                   key={att.localId}
-                  className="flex items-center justify-between gap-3 rounded-md border border-[#2a3952] bg-[#0b111b] p-2.5 text-xs"
+                  className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     {att.sourceType === "image" ? (
                       <ImageIcon
-                        className="h-4 w-4 shrink-0 text-blue-400"
+                        className="h-3.5 w-3.5 shrink-0 text-[#5e6ad2]"
                         aria-hidden="true"
                       />
                     ) : att.sourceType === "audio" ? (
                       <Mic
-                        className="h-4 w-4 shrink-0 text-amber-400"
+                        className="h-3.5 w-3.5 shrink-0 text-[#f0a020]"
                         aria-hidden="true"
                       />
                     ) : (
                       <FileText
-                        className="h-4 w-4 shrink-0 text-[#bcc8dc]"
+                        className="h-3.5 w-3.5 shrink-0 text-[#a1a7b3]"
                         aria-hidden="true"
                       />
                     )}
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-white">
+                      <p className="truncate font-medium text-[#f4f5f7]">
                         {att.sourceDescription}
                       </p>
-                      <p className="text-[#bcc8dc]">
+                      <p className="tabular-nums text-[#a1a7b3]">
                         {att.mimeType} · {(att.byteSize / 1024).toFixed(1)} KB
                       </p>
                       {att.previewUrl && att.sourceType === "audio" && (
                         <audio
                           controls
                           src={att.previewUrl}
-                          className="mt-1 h-8 max-w-full"
+                          className="mt-1.5 h-8 max-w-full"
                         />
                       )}
                     </div>
@@ -617,9 +702,9 @@ export function EvidenceIntakePanel({
                     type="button"
                     onClick={() => handleRemoveAttachment(att.localId)}
                     aria-label={`Remove attachment ${att.sourceDescription}`}
-                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-[#2a3952] bg-[#182336] text-red-300 hover:bg-red-950/60"
+                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-[#22252e] bg-[#16181e] text-[#e5484d] hover:bg-[#1c1f26]"
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -630,20 +715,20 @@ export function EvidenceIntakePanel({
         {activeError && (
           <div
             role="alert"
-            className="rounded-md border border-red-600 bg-red-950/60 p-3 text-sm text-red-100"
+            className="rounded-md border border-[#5c2026] bg-[#2c1417] px-3 py-2.5 text-xs text-[#fce8ea]"
           >
             {activeError}
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#22252e] pt-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#5e6ad2] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#6c78e0] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {isSubmitting ? copy.analyzingButton : copy.analyzeButton}
               </span>
@@ -653,9 +738,9 @@ export function EvidenceIntakePanel({
               <button
                 type="button"
                 onClick={onCancel}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-amber-500 bg-amber-950/50 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-900/50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#573d14] bg-[#261d0f] px-3.5 py-2 text-xs font-semibold text-[#f0a020] hover:bg-[#332613]"
               >
-                <XCircle className="h-4 w-4" aria-hidden="true" />
+                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{copy.cancelButton}</span>
               </button>
             )}
@@ -664,14 +749,14 @@ export function EvidenceIntakePanel({
           <button
             type="button"
             onClick={onResetAll}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#2a3952] bg-[#182336] px-4 py-2 text-sm font-medium text-[#bcc8dc] hover:text-white"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[#22252e] bg-[#16181e] px-3 py-2 text-xs font-medium text-[#a1a7b3] transition-colors hover:bg-[#1c1f26] hover:text-[#f4f5f7]"
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{copy.resetButton}</span>
           </button>
         </div>
 
-        <p className="text-xs text-[#bcc8dc]">{copy.privacyNotice}</p>
+        <p className="text-[11px] text-[#a1a7b3]">{copy.privacyNotice}</p>
       </form>
     </section>
   );

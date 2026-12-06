@@ -14,32 +14,30 @@ export function EmergencyBanner({ copy, jurisdiction }: EmergencyBannerProps) {
   return (
     <section
       aria-label={copy.emergencyPreBannerTitle}
-      className="border-b border-red-800/70 bg-red-950/60 px-4 py-3 text-red-100"
+      className="border-b border-[#4c1d24] bg-[#170c0f] px-4 py-2 text-[#f8d7da] sm:px-6"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2.5">
           <ShieldAlert
-            className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+            className="h-4 w-4 shrink-0 text-[#e5484d]"
             aria-hidden="true"
           />
-          <div>
-            <p className="text-sm font-semibold text-red-100">
-              {copy.emergencyPreBannerTitle}
-            </p>
-            <p className="text-xs text-red-200">{copy.emergencyPreBannerText}</p>
-          </div>
+          <p className="text-xs leading-snug text-[#f5c2c7]">
+            <strong className="font-semibold text-[#fce8ea]">
+              {copy.emergencyPreBannerTitle}:
+            </strong>{" "}
+            {copy.emergencyPreBannerText}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={`tel:${emergencyNumber}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-red-400 bg-red-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-red-600"
-          >
-            <PhoneCall className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {copy.callEmergencyNow} ({emergencyNumber})
-            </span>
-          </a>
-        </div>
+        <a
+          href={`tel:${emergencyNumber}`}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-[#8c2d38] bg-[#b91c1c] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#dc2626]"
+        >
+          <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>
+            {copy.callEmergencyNow} ({emergencyNumber})
+          </span>
+        </a>
       </div>
     </section>
   );

@@ -41,7 +41,7 @@ export function AuthorizationDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -52,16 +52,17 @@ export function AuthorizationDialog({
         aria-modal="true"
         aria-labelledby="auth-dialog-title"
         aria-describedby="auth-dialog-desc"
-        className="w-full max-w-lg rounded-lg border border-[#3a4d6d] bg-[#121a28] p-6 text-[#f3f6fc] shadow-2xl"
+        className="w-full max-w-lg rounded-lg border border-[#313643] bg-[#101216] p-5 text-[#f4f5f7] shadow-[0_24px_64px_rgba(0,0,0,0.65)]"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#22252e] pb-3">
           <div className="flex items-center gap-2.5">
             <AlertTriangle
-              className="h-5 w-5 shrink-0 text-amber-400"
+              className="h-4 w-4 shrink-0 text-[#f0a020]"
               aria-hidden="true"
             />
-            <h2 id="auth-dialog-title" className="text-lg font-bold">
-              Human Authorization Required ({action.actionId})
+            <h2 id="auth-dialog-title" className="text-sm font-semibold">
+              Human Authorization Required ·{" "}
+              <span className="font-mono text-[#a1a7b3]">{action.actionId}</span>
             </h2>
           </div>
           <button
@@ -69,27 +70,27 @@ export function AuthorizationDialog({
             type="button"
             onClick={onClose}
             aria-label="Close authorization dialog"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#2a3952] bg-[#182336] text-[#bcc8dc] hover:text-white"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#22252e] bg-[#16181e] text-[#a1a7b3] transition-colors hover:bg-[#1c1f26] hover:text-[#f4f5f7]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p id="auth-dialog-desc" className="mt-3 text-sm text-[#bcc8dc]">
-          Confirm that you have reviewed the preconditions and safety
-          considerations before marking this action as authorized or completed.
-          RESQ does not contact external services automatically.
+        <p id="auth-dialog-desc" className="mt-3 text-xs leading-relaxed text-[#a1a7b3]">
+          Confirm that you have reviewed preconditions and safety warnings before
+          authorizing this action. RESQ does not contact external responders
+          automatically.
         </p>
 
-        <div className="mt-4 rounded-md border border-[#2a3952] bg-[#0b111b] p-4 text-sm">
-          <p className="font-semibold text-white">{action.description}</p>
-          <p className="mt-1 text-xs text-[#bcc8dc]">{action.rationale}</p>
+        <div className="mt-4 divide-y divide-[#22252e] rounded-md border border-[#22252e] bg-[#0c0d10] text-xs">
+          <div className="p-3.5">
+            <p className="font-semibold text-[#f4f5f7]">{action.description}</p>
+            <p className="mt-1 text-[#a1a7b3]">{action.rationale}</p>
+          </div>
 
-          <div className="mt-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-amber-300">
-              Preconditions
-            </p>
-            <ul className="mt-1 list-disc pl-5 text-xs text-[#bcc8dc]">
+          <div className="p-3.5">
+            <p className="font-semibold text-[#f0a020]">Preconditions</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#a1a7b3]">
               {action.preconditions.length > 0 ? (
                 action.preconditions.map((pre) => <li key={pre}>{pre}</li>)
               ) : (
@@ -98,11 +99,9 @@ export function AuthorizationDialog({
             </ul>
           </div>
 
-          <div className="mt-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-red-300">
-              Safety Considerations
-            </p>
-            <ul className="mt-1 list-disc pl-5 text-xs text-[#bcc8dc]">
+          <div className="p-3.5">
+            <p className="font-semibold text-[#e5484d]">Safety Considerations</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#a1a7b3]">
               {action.safetyConsiderations.length > 0 ? (
                 action.safetyConsiderations.map((safe) => (
                   <li key={safe}>{safe}</li>
@@ -114,18 +113,18 @@ export function AuthorizationDialog({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap justify-end gap-3">
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 rounded-md border border-[#2a3952] bg-[#182336] px-4 py-2 text-sm font-medium text-[#f3f6fc] hover:bg-[#22314a]"
+            className="min-h-11 rounded-md border border-[#22252e] bg-[#16181e] px-3.5 py-2 text-xs font-medium text-[#f4f5f7] transition-colors hover:bg-[#1c1f26]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => onConfirm(action.actionId)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-600"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#30a46c] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#2a915f]"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             <span>Authorize &amp; Mark Handed Off</span>

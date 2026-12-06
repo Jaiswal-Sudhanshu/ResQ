@@ -33,19 +33,20 @@ const EN_COPY: UiCopy = {
   callEmergencyNow: "Call Emergency",
   prototypeNotice:
     "RESQ is a decision-support prototype. No responders are automatically dispatched.",
-  navWorkspace: "Operations Workspace",
-  navEvaluation: "Evaluation & Telemetry",
-  intakeHeading: "1. Multimodal Evidence Intake",
-  primaryTextLabel: "Describe the situation (messy notes, voice transcript, or urgent request)",
-  locationLabel: "Location hint (landmark, street, or city — leave blank if unknown)",
+  navWorkspace: "Operations Triage",
+  navEvaluation: "System & Verification",
+  intakeHeading: "Multimodal Incident Intake",
+  primaryTextLabel:
+    "Describe the situation (messy notes, voice transcript, or urgent request)",
+  locationLabel: "Location hint (landmark, street, or city — blank if unknown)",
   analyzeButton: "Analyze & Generate Action Plan",
   analyzingButton: "Analyzing Evidence...",
   cancelButton: "Cancel Request",
-  resetButton: "Reset / Wipe Incident",
+  resetButton: "Reset Incident",
   privacyNotice:
     "Privacy: Submitted text and files are sent to the server for Gemini analysis and are not persisted in browser storage.",
-  intelligenceHeading: "2. Verified Incident Intelligence",
-  actionCenterHeading: "3. Action Center & Human Handoff",
+  intelligenceHeading: "Verified Incident Intelligence",
+  actionCenterHeading: "Action Triage & Handoff",
   reassessHeading: "Reassess with Updated Evidence",
 };
 
@@ -59,9 +60,9 @@ const HI_COPY: UiCopy = {
   callEmergencyNow: "आपातकालीन कॉल",
   prototypeNotice:
     "RESQ एक निर्णय-सहायता प्रोटोटाइप है। कोई भी आपातकालीन सेवा स्वचालित रूप से नहीं भेजी जाती।",
-  navWorkspace: "ऑपरेशंस कार्यक्षेत्र",
-  navEvaluation: "मूल्यांकन और स्थिति",
-  intakeHeading: "1. मल्टीमॉडल साक्ष्य इनपुट",
+  navWorkspace: "ऑपरेशंस ट्राइएज",
+  navEvaluation: "सिस्टम और सत्यापन",
+  intakeHeading: "मल्टीमॉडल घटना इनपुट",
   primaryTextLabel: "स्थिति का विवरण लिखें (नोट्स, संदेश या आपातकालीन अनुरोध)",
   locationLabel: "स्थान का संकेत (लैंडमार्क, सड़क या शहर — अज्ञात हो तो खाली छोड़ें)",
   analyzeButton: "विश्लेषण करें और कार्य-योजना बनाएँ",
@@ -70,8 +71,8 @@ const HI_COPY: UiCopy = {
   resetButton: "रीसेट / डेटा साफ़ करें",
   privacyNotice:
     "गोपनीयता: दिया गया विवरण केवल सर्वर पर Gemini विश्लेषण के लिए भेजा जाता है और ब्राउज़र स्टोरेज में सहेजा नहीं जाता।",
-  intelligenceHeading: "2. सत्यापित घटना विश्लेषण",
-  actionCenterHeading: "3. कार्य केंद्र और मानव अनुमोदन",
+  intelligenceHeading: "सत्यापित घटना विश्लेषण",
+  actionCenterHeading: "कार्रवाई ट्राइएज और हैंडऑफ़",
   reassessHeading: "नए साक्ष्य के साथ पुनः मूल्यांकन",
 };
 
